@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infografía Interactiva: Dinámica y Táctica del Balonmano para Adultos</title>
+    
+    <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Balonmano%20Interactivo%22%2C%22short_name%22%3A%22Balonmano%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b1120%22%2C%22theme_color%22%3A%22%230dcaf0%22%7D">
+    <meta name="theme-color" content="#0b1120">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #0b1120;
+            --surface-color: rgba(30, 41, 59, 0.65);
+            --surface-border: rgba(255, 255, 255, 0.1);
+            --text-main: #ffffff;
+            --accent-cyan: #0dcaf0;
+            --accent-blue: #0d6efd;
+            --accent-green: #198754;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main) !important;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* High Contrast Mode */
+        body.high-contrast {
+            --bg-color: #000000;
+            --surface-color: #1a1a1a;
+            --surface-border: #ffffff;
+            --text-main: #ffffff;
+            --accent-cyan: #00ffff;
+            --accent-blue: #5599ff;
+        }
+
+        /* Forzar todo el texto a blanco */
+        h1, h2, h3, h4, h5, h6, p, span, div, li, strong, a, button {
+            color: #ffffff !important;
+            text-decoration: none;
+        }
+
+        a.skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: var(--accent-cyan);
+            color: #000000 !important;
+            padding: 8px;
+            z-index: 100;
+        }
+        a.skip-link:focus { top: 0; }
+
+        .glass-panel {
+            background: var(--surface-color);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--surface-border);
+            border-radius: 1.25rem;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            height: 100%;
+        }
+
+        .section-title {
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 1rem;
+        }
+
+        /* Animation 1: Text Underline Gradient Hover */
+        .hover-underline-fx {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .hover-underline-fx::before,
+        .hover-underline-fx::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue));
+            transition: width 0.3s ease;
+        }
+        .hover-underline-fx::before { top: -4px; left: 0; }
+        .hover-underline-fx::after { bottom: -4px; right: 0; }
+        .glass-panel:hover .hover-underline-fx::before,
+        .glass-panel:hover .hover-underline-fx::after {
+            width: 100%;
+        }
+
+        /* Animation 2: Profile Card Hover */
+        .profile-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 1rem;
+            background: var(--surface-color);
+            border: 1px solid var(--surface-border);
+            height: 220px;
+            cursor: pointer;
+        }
+        .profile-card-top {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background: linear-gradient(135deg, rgba(13,202,240,0.1), rgba(13,110,253,0.1));
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 2;
+        }
+        .profile-card-bottom {
+            position: absolute;
+            bottom: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background: rgba(11, 17, 32, 0.95);
+            transform: translateY(100%);
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        .profile-card:hover .profile-card-top,
+        .profile-card:focus-within .profile-card-top {
+            transform: translateY(-100%);
+        }
+        .profile-card:hover .profile-card-bottom,
+        .profile-card:focus-within .profile-card-bottom {
+            transform: translateY(0);
+        }
+
+        /* Animation 3: Creative Menu Hover */
+        .creative-menu-item {
+            position: relative;
+            z-index: 1;
+            padding: 0.5rem 1rem;
+            margin: 0 0.25rem;
+            cursor: pointer;
+            list-style: none;
+            display: inline-block;
+        }
+        .creative-menu-item a {
+            position: relative;
+            z-index: 3;
+            transition: color 0.3s ease;
+        }
+        .creative-menu-item::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            border-top: 2px solid var(--accent-cyan);
+            border-bottom: 2px solid var(--accent-cyan);
+            transform: scaleX(0);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 2;
+            pointer-events: none;
+        }
+        .creative-menu-item::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: var(--accent-cyan);
+            transform: scaleY(0);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: -1;
+        }
+        .creative-menu-item:hover::before { transform: scaleX(1); }
+        .creative-menu-item:hover::after { transform: scaleY(1); }
+        .creative-menu-item:hover a { color: #000000 !important; }
+
+        /* Animation 4: CSS Hard Hover Effect */
+        .hard-hover-card {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            background: rgba(11, 17, 32, 0.6);
+            border-radius: 1rem;
+            border: 1px solid var(--surface-border);
+            display: flex;
+            align-items: flex-end;
+            padding: 1.25rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .hard-hover-top {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(13, 202, 240, 0.2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 1rem;
+            transition: height 0.4s ease, border-radius 0.4s ease, font-size 0.4s ease;
+            z-index: 2;
+        }
+        .hard-hover-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            transition: font-size 0.4s ease;
+        }
+        .hard-hover-inner {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            transition-delay: 0.1s;
+            z-index: 1;
+            width: 100%;
+        }
+        .hard-hover-card:hover .hard-hover-top {
+            height: 50px;
+            border-radius: 1rem 1rem 0 0;
+        }
+        .hard-hover-card:hover .hard-hover-title {
+            font-size: 1rem;
+        }
+        .hard-hover-card:hover .hard-hover-inner {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Court Layout */
+        .court-diagram {
+            width: 100%;
+            aspect-ratio: 2 / 1;
+            background: #2e6f40; /* Verde táctico premium */
+            border: 2px solid #fff;
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.4);
+        }
+        .court-line { position: absolute; background: #fff; }
+        .court-midline { top: 0; bottom: 0; left: 50%; width: 2px; transform: translateX(-50%); }
+        
+        /* Áreas de 6 metros estilizadas en semicírculo táctico */
+        .court-area-left { top: 50%; left: 0; width: 18%; height: 65%; border: 2px solid #fff; border-left: none; transform: translateY(-50%); border-radius: 0 100px 100px 0; background: rgba(255,255,255,0.1); }
+        .court-area-right { top: 50%; right: 0; width: 18%; height: 65%; border: 2px solid #fff; border-right: none; transform: translateY(-50%); border-radius: 100px 0 0 100px; background: rgba(255,255,255,0.1); }
+
+        /* Tokens de Jugadores en la Cancha */
+        .player-token {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 800;
+            border: 1px solid #ffffff;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+            transition: transform 0.2s ease;
+        }
+        .player-token:hover {
+            transform: translate(-50%, -50%) scale(1.2);
+            z-index: 10;
+        }
+        .player-token.attack { background: #005f73; }
+        .player-token.attack-gk { background: #0a9396; }
+        .player-token.defense { background: #ae2012; }
+        .player-token.defense-gk { background: #ca6702; }
+
+        /* Bento Grid Specifics */
+        .bento-hero { grid-column: span 12; }
+        @media (min-width: 992px) {
+            .bento-tall { grid-row: span 2; }
+            .bento-wide { grid-column: span 8; }
+            .bento-square { grid-column: span 4; }
+        }
+
+        p { font-size: 0.95rem; line-height: 1.6; }
+        
+        .btn-custom {
+            background-color: transparent;
+            border: 1px solid #ffffff;
+            transition: all 0.3s ease;
+        }
+        .btn-custom:hover {
+            background-color: var(--accent-cyan) !important;
+            border-color: var(--accent-cyan) !important;
+            color: #000000 !important; 
+        }
+
+        /* Quiz UI */
+        .quiz-option {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--surface-border);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .quiz-option:hover { background: rgba(255,255,255,0.1); }
+        .quiz-option.correct { background: rgba(25, 135, 84, 0.3) !important; border-color: var(--accent-green) !important; }
+        .quiz-option.incorrect { background: rgba(220, 53, 69, 0.3) !important; border-color: #dc3545 !important; }
+
+        footer { border-top: 1px solid var(--surface-border); margin-top: 4rem; padding: 2rem 0; text-align: center; }
+    </style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+<nav class="navbar bg-transparent pt-4 pb-2">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center">
+        <h1 class="h5 mb-0 font-monospace"><span>//</span> BALONMANO_TACTICS</h1>
+        
+        <ul class="nav d-none d-md-flex">
+            <li class="creative-menu-item"><a href="#historia">Fundamentos</a></li>
+            <li class="creative-menu-item"><a href="#cancha">Morfología</a></li>
+            <li class="creative-menu-item"><a href="#posiciones">Roles</a></li>
+            <li class="creative-menu-item"><a href="#quiz-container">Evaluación</a></li>
+        </ul>
+
+        <button class="btn btn-sm btn-outline-light" id="contrastToggle" aria-label="Alternar alto contraste">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-circle-half" viewBox="0 0 16 16">
+              <path d="M8 15A7 7 0 1 0 8 1v14zm0 1A8 8 0 1 1 8 0a8 8 0 0 1 0 16z"/>
+            </svg>
+        </button>
+    </div>
+</nav>
+
+<main id="main-content" class="container py-4">
+    
+    <div class="row g-4 display-grid">
+        
+        <div class="col-12 bento-hero">
+            <div class="glass-panel text-center py-5">
+                <h2 class="display-4 fw-bold mb-3">Inteligencia Táctica en el Balonmano para Adultos</h2>
+                <p class="lead w-75 mx-auto">Un análisis estructural y dinámico enfocado en la comprensión madura del juego. Explora la evolución, las reglas fundamentales y la distribución de los sistemas de juego.</p>
+                <div class="mt-4">
+                    <span class="badge bg-secondary me-2">Análisis Técnico</span>
+                    <span class="badge border border-light">Educación Autónoma</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 bento-square" id="historia">
+            <div class="glass-panel">
+                <h3 class="section-title h5">Fundamentos e Historia</h3>
+                <p>Existen referencias en la antigua Grecia, aunque los orígenes modernos datan de finales del siglo XIX. No fue hasta finales de la I Guerra Mundial que se asentó definitivamente.</p>
+                <ul class="small ps-3">
+                    <li><strong>Evolución:</strong> Inicialmente lo jugaban 11 jugadores, reduciéndose a los 7 por equipo actuales (6 de campo y 1 portero).</li>
+                    <li><strong>Duración:</strong> Un partido consta de dos tiempos de 30 minutos cada uno, con diez minutos de descanso.</li>
+                    <li><strong>Balón:</strong> Hecho de cuero, se sujeta exclusivamente con las yemas de los dedos.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-lg-8 bento-wide" id="cancha">
+            <div class="glass-panel d-flex flex-column justify-content-between">
+                <div>
+                    <h3 class="section-title h5">Morfología del Campo y Formación Táctica</h3>
+                    <p>La distribución espacial y la colocación de piezas (Ataque Posicional vs Defensa 6-0). La cancha mide estrictamente <strong>40m × 20m</strong>.</p>
+                </div>
+                
+                <div class="court-diagram my-3" aria-label="Diagrama táctico interactivo con jugadores en formación">
+                    <div class="court-line court-midline"></div>
+                    <div class="court-line court-area-left"></div>
+                    <div class="court-line court-area-right"></div>
+                    
+                    <div class="player-token attack-gk" style="top: 50%; left: 4%;" title="Portero Atacante">PO</div>
+                    
+                    <div class="player-token defense" style="top: 22%; right: 15%;" title="Defensor Extremo Derecho">D</div>
+                    <div class="player-token defense" style="top: 34%; right: 19%;" title="Defensor Lateral Derecho">D</div>
+                    <div class="player-token defense" style="top: 45%; right: 20%;" title="Defensor Central Derecho">D</div>
+                    <div class="player-token defense" style="top: 56%; right: 20%;" title="Defensor Central Izquierdo">D</div>
+                    <div class="player-token defense" style="top: 67%; right: 19%;" title="Defensor Lateral Izquierdo">D</div>
+                    <div class="player-token defense" style="top: 79%; right: 15%;" title="Defensor Extremo Izquierdo">D</div>
+                    
+                    <div class="player-token defense-gk" style="top: 50%; right: 4%;" title="Portero Defensor">PO</div>
+
+                    <div class="player-token attack" style="top: 15%; right: 26%;" title="Extremo Derecho (Ataque)">ED</div>
+                    <div class="player-token attack" style="top: 30%; right: 29%;" title="Lateral Derecho (Ataque)">LD</div>
+                    <div class="player-token attack" style="top: 50%; right: 34%;" title="Central (Armador de Juego)">CE</div>
+                    <div class="player-token attack" style="top: 50%; right: 14%;" title="Pivote (Infiltrado en zona defensiva)">PI</div>
+                    <div class="player-token attack" style="top: 70%; right: 29%;" title="Lateral Izquierdo (Ataque)">LI</div>
+                    <div class="player-token attack" style="top: 85%; right: 26%;" title="Extremo Izquierdo (Ataque)">EI</div>
+                </div>
+
+                <div class="row text-center mt-2 small opacity-75">
+                    <div class="col-6 d-flex justify-content-center align-items-center gap-2">
+                        <span class="badge" style="background:#005f73; border:1px solid #fff;"> </span> Atacantes (Azul)
+                    </div>
+                    <div class="col-6 d-flex justify-content-center align-items-center gap-2">
+                        <span class="badge" style="background:#ae2012; border:1px solid #fff;"> </span> Defensores 6-0 (Rojo)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 bento-square bento-tall">
+            <div class="glass-panel">
+                <h3 class="section-title h5">El Portero: Núcleo Táctico</h3>
+                <p>Es uno de los jugadores clave, ya que de su juego depende la seguridad defensiva del equipo.</p>
+                <div class="p-3 bg-dark bg-opacity-50 rounded mb-3 border border-secondary">
+                    <strong class="hover-underline-fx">Perfil Requerido:</strong>
+                    <p class="mb-0 small mt-2">Rápido, ágil, con reflejos y sangre fría. Necesita gran visión de juego porque casi todos los contraataques nacen de sus manos.</p>
+                </div>
+                <p>La jugada más crítica a la que se enfrenta es el penalti, defendiendo el lanzamiento directo desde la línea de 7m.</p>
+            </div>
+        </div>
+
+        <div class="col-lg-8 bento-wide">
+            <div class="glass-panel">
+                <h3 class="section-title h5">Biomecánica: Técnicas de Lanzamiento</h3>
+                <p>El objetivo principal es marcar el mayor número de goles. Interactúa con las tarjetas para revelar la mecánica de cada lanzamiento:</p>
+                
+                <div class="row g-4 mt-1">
+                    <div class="col-md-4">
+                        <div class="hard-hover-card" tabindex="0">
+                            <div class="hard-hover-top">
+                                <span class="hard-hover-title">Suspensión</span>
+                            </div>
+                            <div class="hard-hover-inner">
+                                <p class="small mb-0">El jugador marca los pasos y salta consiguiendo más longitud y superando a la defensa en altura, ensayando el tiro en la caída.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="hard-hover-card" tabindex="0">
+                            <div class="hard-hover-top">
+                                <span class="hard-hover-title">Apoyo</span>
+                            </div>
+                            <div class="hard-hover-inner">
+                                <p class="small mb-0">El jugador mantiene al menos un pie en el suelo pudiendo amagar el tiro y rectificarlo, modificando la postura hacia uno de sus lados.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="hard-hover-card" tabindex="0">
+                            <div class="hard-hover-top">
+                                <span class="hard-hover-title">Cadera</span>
+                            </div>
+                            <div class="hard-hover-inner">
+                                <p class="small mb-0">El lanzamiento se realiza ocultando el balón, sorprendiendo a la defensa y al portero mediante un tiro inesperado desde abajo.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 mt-4" id="posiciones">
+            <h3 class="section-title h4 mb-4">Roles y Posiciones en el Campo</h3>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="profile-card" tabindex="0">
+                        <div class="profile-card-top">
+                            <h4 class="h5 mb-0">Extremos</h4>
+                            <span class="small mt-1">(ED / EI)</span>
+                        </div>
+                        <div class="profile-card-bottom">
+                            <strong>Perfil Ofensivo</strong>
+                            <p class="small mt-2">Juegan junto a las líneas laterales. Son algo más bajos, potentes y explosivos. Tienen gran elasticidad para encarar la portería saltando casi sin ángulo.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="profile-card" tabindex="0">
+                        <div class="profile-card-top">
+                            <h4 class="h5 mb-0">Centro y Laterales</h4>
+                            <span class="small mt-1">(CE / LD / LI)</span>
+                        </div>
+                        <div class="profile-card-bottom">
+                            <strong>Motor del Equipo</strong>
+                            <p class="small mt-2">Su altura suele oscilar entre 1,95 y 2 metros. Destacan por su envergadura, gestionan la circulación rápida, las fijaciones defensivas y los cruces tácticos.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="profile-card" tabindex="0">
+                        <div class="profile-card-top">
+                            <h4 class="h5 mb-0">Pivote</h4>
+                            <span class="small mt-1">(PI)</span>
+                        </div>
+                        <div class="profile-card-bottom">
+                            <strong>Lucha en los 6 metros</strong>
+                            <p class="small mt-2">Opera inmerso en la defensa rival. Realiza bloqueos para generar espacios libres y facilita transiciones de filtración de alta fricción física.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 mt-4 mb-5">
+            <div class="glass-panel" id="quiz-container">
+                <h3 class="section-title h4">Autoevaluación de Conocimientos</h3>
+                <p>Verifica tu comprensión de las dinámicas y métricas expuestas.</p>
+                <div id="quiz-body" class="mt-4"></div>
+                <div id="quiz-result" class="d-none mt-3 p-3 bg-dark rounded border border-light text-center">
+                    <h4 class="h5">Resultados: <span id="score"></span>/3</h4>
+                    <button class="btn btn-custom mt-2 px-4 py-2" onclick="initQuiz()">Reintentar Evaluación</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<footer>
+    <div class="container">
+        <p class="mb-1">Diseñado por <strong>María Teresa Carazas Olórtegui</strong></p>
+        <p class="small mb-1">PWA Educativa de Balonmano para Adultos | 2026</p>
+        <p class="small opacity-75 mt-3 border-top border-secondary pt-3">
+            Fuentes consultadas: Stanford University Open Virtual Assistant Lab (Storm). 
+            <a href="https://storm.genie.stanford.edu/conversation/137587" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">Ver reporte detallado</a>.
+        </p>
+    </div>
+</footer>
+
+<script>
+    // 1. High Contrast Toggle Logic
+    const contrastBtn = document.getElementById('contrastToggle');
+    contrastBtn.addEventListener('click', () => {
+        document.body.classList.toggle('high-contrast');
+    });
+
+    // 2. Quiz Logic (JSON Data approach)
+    const quizData = [
+        {
+            question: "¿Cuáles son las dimensiones oficiales de la cancha de balonmano?",
+            options: [
+                "30m x 15m",
+                "40m x 20m",
+                "50m x 25m"
+            ],
+            answer: 1 
+        },
+        {
+            question: "¿Cuántos jugadores por equipo se encuentran en la pista simultáneamente?",
+            options: [
+                "11 (10 de campo y 1 portero)",
+                "5 (4 de campo y 1 portero)",
+                "7 (6 de campo y 1 portero)"
+            ],
+            answer: 2
+        },
+        {
+            question: "¿Qué técnica de lanzamiento implica mantener al menos un pie en el suelo?",
+            options: [
+                "Lanzamiento en suspensión",
+                "Lanzamiento en apoyo",
+                "Lanzamiento desde la cadera"
+            ],
+            answer: 1
+        }
+    ];
+
+    let currentScore = 0;
+    let questionsAnswered = 0;
+
+    function renderQuiz() {
+        const container = document.getElementById('quiz-body');
+        container.innerHTML = '';
+        
+        quizData.forEach((q, qIndex) => {
+            const block = document.createElement('div');
+            block.className = 'mb-4';
+            block.innerHTML = `<h5 class="h6 mb-3">${qIndex + 1}. ${q.question}</h5>`;
+            
+            const optionsWrapper = document.createElement('div');
+            q.options.forEach((opt, oIndex) => {
+                const optDiv = document.createElement('div');
+                optDiv.className = 'quiz-option';
+                optDiv.textContent = opt;
+                optDiv.onclick = () => handleAnswer(optDiv, qIndex, oIndex, optionsWrapper);
+                optionsWrapper.appendChild(optDiv);
+            });
+            block.appendChild(optionsWrapper);
+            container.appendChild(block);
+        });
+    }
+
+    function handleAnswer(selectedElement, qIndex, oIndex, parentWrapper) {
+        if (parentWrapper.hasAttribute('data-answered')) return;
+        parentWrapper.setAttribute('data-answered', 'true');
+        
+        const isCorrect = oIndex === quizData[qIndex].answer;
+        const allOptions = parentWrapper.querySelectorAll('.quiz-option');
+        
+        allOptions.forEach((el, idx) => {
+            if (idx === quizData[qIndex].answer) {
+                el.classList.add('correct');
+            } else if (el === selectedElement && !isCorrect) {
+                el.classList.add('incorrect');
+            }
+            el.style.pointerEvents = 'none';
+        });
+
+        if (isCorrect) currentScore++;
+        questionsAnswered++;
+
+        if (questionsAnswered === quizData.length) {
+            setTimeout(showResults, 600);
+        }
+    }
+
+    function showResults() {
+        document.getElementById('quiz-body').classList.add('d-none');
+        document.getElementById('quiz-result').classList.remove('d-none');
+        document.getElementById('score').textContent = currentScore;
+    }
+
+    function initQuiz() {
+        currentScore = 0;
+        questionsAnswered = 0;
+        document.getElementById('quiz-body').classList.remove('d-none');
+        document.getElementById('quiz-result').classList.add('d-none');
+        renderQuiz();
+    }
+
+    // Initialize Quiz on load
+    initQuiz();
+
+    // 3. Service Worker Registration (PWA Logic inline)
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            const swCode = `
+                self.addEventListener('install', (e) => {
+                    self.skipWaiting();
+                });
+                self.addEventListener('activate', (e) => {
+                    e.waitUntil(clients.claim());
+                });
+                self.addEventListener('fetch', (e) => {
+                    // Pass through
+                });
+            `;
+            const blob = new Blob([swCode], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(blob);
+            
+            navigator.serviceWorker.register(swUrl).then((registration) => {
+                console.log('ServiceWorker registrado con éxito scope:', registration.scope);
+            }).catch((error) => {
+                console.log('ServiceWorker falló:', error);
+            });
+        });
+    }
+</script>
+
+</body>
+</html>
